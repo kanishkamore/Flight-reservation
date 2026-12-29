@@ -1,0 +1,25 @@
+node {
+
+    stage('Git Pull') {
+        echo 'Getting latest code'
+        checkout scm
+    }
+
+    stage('Terraform Init') {
+        sh 'terraform init'
+    }
+
+    stage('Terraform Plan') {
+        sh 'terraform plan'
+    }
+
+    stage('Approval') {
+        timeout(time: 5, unit: 'MINUTES') {
+            input 'Approve Terraform Apply?'
+        }
+    }
+
+    stage('Terraform Apply') {
+        sh 'terraform apply -auto-approve'
+    }
+}
